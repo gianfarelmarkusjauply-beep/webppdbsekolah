@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile NFC e-KTP Scanner</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a202c; color: white; margin: 0; padding: 20px; }
+        .card { background-color: #2d3748; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); max-width: 400px; margin: auto; text-align: center; }
+        h2 { margin-top: 0; color: #63b3ed; }
+        .form-group { text-align: left; margin-bottom: 15px; }
+        label { font-size: 13px; color: #cbd5e0; display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #4a5568; background: #1a202c; color: white; box-sizing: border-box; font-size: 16px; }
+        .nfc-box { border: 2px dashed #4299e1; padding: 20px; border-radius: 8px; margin: 20px 0; background: #2b6cb022; }
+        button { width: 100%; padding: 14px; background-color: #38a169; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background-color: #2f855a; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>NFC e-KTP Reader</h2>
+    <p style="font-size: 13px; color: #a0aec0;">Simulasi Pembacaan Chip e-KTP Dukcapil</p>
+
+    <div class="form-group">
+        <label>Kode Sesi Laptop (Session ID):</label>
+        <input type="text" id="sessionIdInput" placeholder="Masukkan SESS-XXXXXX">
+    </div>
+
+    <div class="form-group">
+        <label>NIK e-KTP Hasil Scan NFC:</label>
+        <!-- Default diisi NIK Antonius Jauply dari KK Ambon -->
+        <input type="text" id="nikInput" value="8171030911820001">
+    </div>
+
+    <div class="nfc-box">
+        📱 Tempelkan e-KTP ke belakang perangkat HP
+    </div>
+
+    <button onclick="sendNFCData()">TAP e-KTP / KIRIM DATA</button>
+</div>
+
+<script>
+    async function sendNFCData() {
+        const sessionId = document.getElementById("sessionIdInput").value.trim();
+        const nik = document.getElementById("nikInput").value.trim();
+
+        if (!sessionId) {
+            alert("Harap masukkan Session ID yang tertera di layar laptop!");
+            return;
+        }
+
+        if (!nik) {
+            alert("NIK tidak boleh kosong!");
+            return;
+        }
+
+        try {
+            // Mengirimkan HTTP POST ke Server Python FastAPI
+            const response = await fetch("http://localhost:8000/api/v1/scan-nfc", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    nik_orang_tua: nik
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("✓ BERHASIL: Data e-KTP dibaca dan dikirim ke layar laptop!");
+            } else {
+                alert("❌ GAGAL: " + (result.detail || "Terjadi kesalahan."));
+            }
+        } catch (error) {
+            alert("❌ ERROR: Tidak dapat terhubung ke Server FastAPI. Pastikan server python sudah berjalan di port 8000.");
+        }
+    }
+</script>
+
+</body>
+</html>
